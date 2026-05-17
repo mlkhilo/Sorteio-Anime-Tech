@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorteio Instagram Premium - Comentários</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg1:#0a0a1a;--bg2:#12122a;--card:rgba(255,255,255,.05);
+    --border:rgba(255,255,255,.08);--accent:#7c5cfc;--accent2:#4facfe;
+    --gold:#ffd700;--pink:#ff6ec7;--green:#00e676;--red:#ff4757;
+  }
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:var(--bg1);min-height:100vh;color:#e0e0e0;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;z-index:-1;
+    background:
+      radial-gradient(ellipse at 20% 20%,rgba(124,92,252,.12) 0%,transparent 50%),
+      radial-gradient(ellipse at 80% 80%,rgba(79,172,254,.08) 0%,transparent 50%),
+      radial-gradient(ellipse at 50% 50%,rgba(255,110,199,.05) 0%,transparent 60%);
+  }
+
+  .app{max-width:900px;margin:0 auto;padding:20px}
+
+  /* HEADER */
+  .header{text-align:center;padding:30px 0 20px}
+  .header .logo{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:70px;height:70px;border-radius:20px;margin-bottom:14px;
+    background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+    font-size:2rem;
+  }
+  .header h1{
+    font-size:1.8rem;font-weight:800;
+    background:linear-gradient(90deg,var(--pink),var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .header p{color:#888;font-size:.88rem;margin-top:6px}
+
+  /* STEPS */
+  .steps{
+    display:flex;gap:4px;margin-bottom:24px;
+    background:rgba(255,255,255,.03);border-radius:14px;padding:6px;
+    border:1px solid var(--border);
+  }
+  .step-tab{
+    flex:1;padding:12px 8px;text-align:center;border-radius:10px;
+    cursor:pointer;font-size:.82rem;font-weight:600;color:#666;
+    transition:.3s;position:relative;
+  }
+  .step-tab.active{background:var(--accent);color:#fff}
+  .step-tab.done{color:var(--green)}
+  .step-tab .step-num{
+    display:block;font-size:1.1rem;margin-bottom:2px;
+  }
+
+  /* CARDS */
+  .card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:16px;padding:24px;margin-bottom:16px;
+    backdrop-filter:blur(12px);
+  }
+  .card h2{font-size:1.05rem;color:var(--accent2);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .card h2 .icon{font-size:1.3rem}
+
+  .section{display:none}
+  .section.active{display:block;animation:fadeIn .4s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  /* INPUTS */
+  input[type="text"],input[type="url"],input[type="number"],textarea{
+    width:100%;background:rgba(0,0,0,.35);
+    border:1px solid rgba(255,255,255,.1);border-radius:10px;
+    color:#fff;padding:14px;font-size:.92rem;font-family:inherit;
+    transition:.3s;
+  }
+  input:focus,textarea:focus{
+    outline:none;border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(124,92,252,.15);
+  }
+  textarea{min-height:180px;resize:vertical}
+  ::placeholder{color:#555}
+
+  /* BUTTONS */
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:15px;border:none;border-radius:12px;
+    font-size:1rem;font-weight:700;cursor:pointer;transition:.3s;
+    text-transform:uppercase;letter-spacing:.5px;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+  .btn-primary:hover{box-shadow:0 8px 30px rgba(124,92,252,.35)}
+  .btn-gold{background:linear-gradient(135deg,#f7971e,var(--gold));color:#1a1a2e}
+  .btn-gold:hover{box-shadow:0 8px 30px rgba(255,215,0,.35)}
+  .btn-green{background:linear-gradient(135deg,#00b894,var(--green));color:#1a1a2e}
+  .btn-green:hover{box-shadow:0 8px 30px rgba(0,230,118,.3)}
+  .btn-sm{width:auto;padding:10px 20px;font-size:.85rem;display:inline-flex}
+  .btn-outline{
+    background:transparent;border:1px solid rgba(255,255,255,.15);
+    color:#ccc;
+  }
+  .btn-outline:hover{background:rgba(255,255,255,.05);box-shadow:none}
+
+  /* ALERT */
+  .alert{
+    border-radius:10px;padding:14px 16px;font-size:.85rem;
+    line-height:1.6;margin-bottom:14px;
+  }
+  .alert-info{background:rgba(79,172,254,.08);border:1px solid rgba(79,172,254,.2);color:#4facfe}
+  .alert-warn{background:rgba(255,193,7,.08);border:1px solid rgba(255,193,7,.2);color:#ffc107}
+  .alert-success{background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.2);color:var(--green)}
+  .alert-red{background:rgba(255,71,87,.08);border:1px solid rgba(255,71,87,.2);color:var(--red)}
+
+  /* TABLE */
+  .table-container{
+    background:rgba(0,0,0,.2);border:1px solid var(--border);
+    border-radius:12px;margin:14px 0;max-height:380px;overflow-y:auto;
+  }
+  table{width:100%;border-collapse:collapse;font-size:.88rem;text-align:left}
+  th{background:rgba(0,0,0,.4);color:var(--accent2);padding:12px;font-weight:700;position:sticky;top:0;z-index:5}
+  td{padding:12px;border-bottom:1px solid rgba(255,255,255,.04);word-break:break-word}
+  tr:hover td{background:rgba(255,255,255,.02)}
+
+  /* STATS */
+  .stats{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:10px;margin:14px 0;
+  }
+  .stat{
+    background:rgba(0,0,0,.2);border-radius:10px;padding:14px;text-align:center;
+    border:1px solid var(--border);
+  }
+  .stat .val{font-size:1.6rem;font-weight:800;color:var(--accent)}
+  .stat .lbl{font-size:.75rem;color:#888;margin-top:2px}
+
+  /* CONFIG */
+  .config-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:12px;margin:14px 0}
+  .config-item{
+    background:rgba(0,0,0,.15);border-radius:10px;padding:14px;
+    border:1px solid var(--border);
+  }
+  .config-item label{display:block;font-size:.82rem;color:#aaa;margin-bottom:8px;font-weight:600}
+  .config-item .val-row{display:flex;align-items:center;gap:10px}
+  .config-item .val-row button{
+    width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.06);color:#fff;font-size:1.1rem;cursor:pointer;
+  }
+  .config-item .val-row button:hover{background:rgba(255,255,255,.12)}
+  .config-item .val-row span{font-size:1.3rem;font-weight:700;min-width:28px;text-align:center}
+
+  .toggle{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 0;cursor:pointer;
+  }
+  .toggle input{display:none}
+  .toggle .slider{
+    width:44px;height:24px;border-radius:12px;
+    background:rgba(255,255,255,.12);position:relative;
+    transition:.3s;flex-shrink:0;
+  }
+  .toggle .slider::after{
+    content:'';position:absolute;left:3px;top:3px;
+    width:18px;height:18px;border-radius:50%;
+    background:#666;transition:.3s;
+  }
+  .toggle input:checked+.slider{background:var(--accent)}
+  .toggle input:checked+.slider::after{transform:translateX(20px);background:#fff}
+  .toggle span{font-size:.88rem;color:#ccc}
+
+  /* ROULETTE */
+  .roulette-area{
+    position:relative;margin:20px 0;overflow:hidden;
+    border-radius:14px;border:1px solid var(--border);
+    background:rgba(0,0,0,.3);
+  }
+  .roulette-pointer{
+    position:absolute;top:0;left:50%;transform:translateX(-50%);
+    z-index:10;font-size:1.8rem;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5));
+  }
+  .roulette-track{
+    display:flex;transition:transform 4s cubic-bezier(.2,.8,.3,1);
+    will-change:transform;
+  }
+  .roulette-item{
+    flex-shrink:0;width:160px;padding:25px 10px;text-align:center;
+    font-size:.85rem;font-weight:600;color:#aaa;
+    border-right:1px solid rgba(255,255,255,.05);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .roulette-item.winner{color:var(--gold);font-size:.95rem}
+
+  /* WINNER MODAL */
+  .modal-overlay{
+    display:none;position:fixed;inset:0;z-index:1000;
+    background:rgba(0,0,0,.85);backdrop-filter:blur(8px);
+    align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-overlay.show{display:flex;animation:fadeIn .3s ease}
+  .modal{
+    background:linear-gradient(135deg,#1a1a3e,#12122a);
+    border:1px solid rgba(255,215,0,.3);border-radius:24px;
+    padding:35px;text-align:center;max-width:550px;width:100%;
+    position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);
+  }
+  .modal::before{
+    content:'';position:absolute;inset:-50%;
+    background:conic-gradient(from 0deg,transparent,rgba(255,215,0,.08),transparent,rgba(124,92,252,.08),transparent);
+    animation:modalSpin 6s linear infinite;
+  }
+  @keyframes modalSpin{to{transform:rotate(360deg)}}
+  .modal>*{position:relative;z-index:1}
+  .modal .trophy{font-size:3.8rem;margin-bottom:10px;animation:bounce 1s ease infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .modal h2{font-size:1.5rem;color:var(--gold);margin-bottom:4px;letter-spacing:1px}
+  .modal .winner-name{
+    font-size:2.2rem;font-weight:800;
+    background:linear-gradient(90deg,var(--gold),#ffaa00);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    margin:10px 0;word-break:break-all;
+  }
+  .modal .winner-comment-box{
+    background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.06);
+    border-radius:12px;padding:16px;margin:15px 0;font-style:italic;
+    color:#ddd;font-size:0.95rem;line-height:1.5;max-height:150px;overflow-y:auto;
+    word-break:break-word;
+  }
+  .modal .close-modal{
+    margin-top:15px;padding:12px 35px;border-radius:10px;
+    border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);
+    color:#fff;cursor:pointer;font-size:.9rem;font-weight:600;
+  }
+  .modal .close-modal:hover{background:rgba(255,255,255,.12)}
+
+  /* WINNER LIST */
+  .winner-entry{
+    padding:16px;border-radius:12px;margin-bottom:10px;
+    background:rgba(255,215,0,.03);border:1px solid rgba(255,215,0,.15);
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .winner-entry .top-row{display:flex;align-items:center;gap:12px}
+  .winner-entry .pos{
+    width:32px;height:32px;border-radius:50%;
+    background:linear-gradient(135deg,var(--gold),#ffaa00);
+    color:#1a1a2e;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:.9rem;flex-shrink:0;
+  }
+  .winner-entry .name{font-weight:800;color:var(--gold);font-size:1.1rem}
+  .winner-entry .time{margin-left:auto;font-size:.78rem;color:#ffaa00;font-weight:600}
+  .winner-entry .comment-text{
+    padding:10px 12px;background:rgba(0,0,0,.2);border-radius:8px;
+    font-style:italic;color:#bbb;font-size:0.88rem;margin-top:4px;
+    border-left:3px solid var(--gold);line-height:1.4;
+  }
+
+  /* CONFETTI */
+  .confetti-piece{position:fixed;z-index:2000;pointer-events:none;width:10px;height:10px;opacity:0}
+
+  /* LOADING */
+  .spinner{
+    display:inline-block;width:18px;height:18px;
+    border:2px solid rgba(255,255,255,.2);border-top-color:#fff;
+    border-radius:50%;animation:spin .6s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* METHOD TABS */
+  .method-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .method-tab{
+    flex:1 1 20%;min-width:120px;padding:12px;text-align:center;border-radius:10px;
+    cursor:pointer;font-size:.85rem;font-weight:600;
+    background:rgba(255,255,255,.04);border:1px solid var(--border);
+    color:#888;transition:.3s;
+  }
+  .method-tab.active{
+    background:rgba(124,92,252,.12);border-color:rgba(124,92,252,.3);color:var(--accent);
+  }
+  .method-tab:hover{background:rgba(255,255,255,.06)}
+  .method-content{display:none}
+  .method-content.active{display:block;animation:fadeIn .3s ease}
+
+  /* FILE UPLOAD BOX */
+  .upload-box{
+    background:rgba(0,0,0,.2);text-align:center;border:2px dashed var(--accent);
+    border-radius:12px;cursor:pointer;padding:40px 20px;transition:.3s;
+  }
+  .upload-box:hover{background:rgba(124,92,252,.05);border-color:var(--accent2)}
+
+  @media(max-width:600px){
+    .header h1{font-size:1.4rem}
+    .stats{grid-template-columns:1fr 1fr}
+    .step-tab{font-size:.72rem;padding:10px 4px}
+    .roulette-item{width:120px}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="logo">📸</div>
+    <h1>Sorteio Anime Tech</h1>
+    <p>Leitura inteligente de planilhas de comentários e filtros avançados</p>
+  </div>
+
+  <div class="steps">
+    <div class="step-tab active" data-step="1" onclick="goStep(1)">
+      <span class="step-num">1</span> Coletar
+    </div>
+    <div class="step-tab" data-step="2" onclick="goStep(2)">
+      <span class="step-num">2</span> Participantes
+    </div>
+    <div class="step-tab" data-step="3" onclick="goStep(3)">
+      <span class="step-num">3</span> Configurar
+    </div>
+    <div class="step-tab" data-step="4" onclick="goStep(4)">
+      <span class="step-num">4</span> Sortear
+    </div>
+  </div>
+
+  <div class="section active" id="step1">
+    <div class="card">
+      <h2><span class="icon">🔗</span> URL da Postagem (Opcional)</h2>
+      <input type="url" id="postUrl" placeholder="https://www.instagram.com/p/XXXXXX/" />
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">💬</span> Obter Dados da Postagem</h2>
+
+      <div class="method-tabs">
+        <div class="method-tab active" onclick="switchMethod('file')">📁 Arquivo Planilha</div>
+        <div class="method-tab" onclick="switchMethod('manual')">📋 Colar Lista Manual</div>
+      </div>
+
+      <div class="method-content active" id="method-file">
+        <div class="alert alert-info">
+          O sistema lerá a coluna <strong>user_id</strong> para obter o arroba do usuário e vinculará diretamente com o texto da coluna <strong>text</strong> (comentário). Formatos aceitos: <strong>.csv, .xlsx, .xls</strong>.
+        </div>
+        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+          <div style="font-size:2.5rem;margin-bottom:10px">📤</div>
+          <p style="font-weight:bold; color:var(--accent2)">Clique para selecionar a planilha</p>
+          <p style="font-size:0.8rem; color:#888; margin-top:5px;">A ferramenta vai mapear automaticamente o Usuário e o Texto.</p>
+          <input type="file" id="fileInput" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" style="display:none" onchange="handleFileUpload(event)" />
+        </div>
+        <div id="fileResult" style="margin-top:12px; text-align:center;"></div>
+      </div>
+
+      <div class="method-content" id="method-manual">
+        <div class="alert alert-info">
+          Cole uma lista no formato <strong>@usuario: texto do comentario</strong> (um por linha) ou apenas os nomes de usuário.
+        </div>
+        <textarea id="manualComments" placeholder="Exemplo:&#10;@maria_silva: amei o sorteio!&#10;@joao123: quero muito ganhar&#10;@pedro_silva"></textarea>
+        <button class="btn btn-primary" style="margin-top:10px" onclick="processManual()">
+          ⚙️ Processar Lista Manual
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="step2">
+    <div class="card">
+      <h2><span class="icon">👥</span> Lista de Comentários Carregados</h2>
+      <div class="stats">
+        <div class="stat"><div class="val" id="totalLido">0</div><div class="lbl">Total lido</div></div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 25%">Usuário</th>
+              <th style="width: 65%">Comentário</th>
+              <th style="width: 10%; text-align: center">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="participantsTableBody">
+            </tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn-sm btn btn-outline" onclick="clearAll()">❌ Limpar Tudo</button>
+        <button class="btn-sm btn btn-outline" onclick="addManualUser()">➕ Adicionar Manual</button>
+      </div>
+    </div>
+    <button class="btn btn-green" onclick="goStep(3)">Próximo → Configurar Filtros</button>
+  </div>
+
+  <div class="section" id="step3">
+    <div class="card">
+      <h2><span class="icon">⚙️</span> Configurações Gerais</h2>
+      <div class="config-grid">
+        <div class="config-item">
+          <label>Quantidade de ganhadores</label>
+          <div class="val-row">
+            <button onclick="changeWinners(-1)">−</button>
+            <span id="winnersCount">1</span>
+            <button onclick="changeWinners(1)">+</button>
+          </div>
+        </div>
+        <div class="config-item">
+          <label>Quantidade de suplentes</label>
+          <div class="val-row">
+            <button onclick="changeSubs(-1)">−</button>
+            <span id="subsCount">0</span>
+            <button onclick="changeSubs(1)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🎯</span> Filtros Avançados dos Comentários</h2>
+      
+      <div class="config-grid">
+        <div class="config-item">
+          <label>Mínimo de @menções por comentário</label>
+          <div class="val-row">
+            <button onclick="changeMinMentions(-1)">−</button>
+            <span id="minMentionsCount">0</span>
+            <button onclick="changeMinMentions(1)">+</button>
+          </div>
+          <p style="font-size:0.75rem; color:#666; margin-top:6px;">Exige que o participante marque amigos no comentário.</p>
+        </div>
+
+        <div class="config-item">
+          <label>Palavra-chave ou Hashtag Obrigatória</label>
+          <input type="text" id="txtKeyword" placeholder="Ex: #quero, fotooficial, euquero" style="padding: 8px 12px; margin-top: 4px; font-size: 0.85rem;" oninput="updateFinalStats()">
+          <p style="font-size:0.75rem; color:#666; margin-top:6px;">O comentário precisa conter este termo para ser válido.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:15px; border-top: 1px solid rgba(255,255,255,0.05); padding-top:10px;">
+        <label class="toggle">
+          <input type="checkbox" id="chkDuplicates" checked onchange="updateFinalStats()">
+          <div class="slider"></div>
+          <span>Remover duplicados (Cada @ participa apenas 1 vez, ignorando comentários extras)</span>
+        </label>
+        
+        <label class="toggle">
+          <input type="checkbox" id="chkExcludeOwner" onchange="toggleOwnerField()">
+          <div class="slider"></div>
+          <span>Excluir o dono do perfil do sorteio</span>
+        </label>
+        
+        <div id="ownerField" style="display:none;margin-top:8px; padding-left:54px;">
+          <input type="text" id="ownerName" placeholder="@seu_perfil" style="max-width:260px; padding:8px;" oninput="updateFinalStats()">
+        </div>
+
+        <label class="toggle">
+          <input type="checkbox" id="chkAnimation" checked>
+          <div class="slider"></div>
+          <span>Ativar efeito visual de roleta eletrônica</span>
+        </label>
+      </div>
+    </div>
+
+    <button class="btn btn-gold" onclick="goStep(4)">Próximo → Ir para o Sorteio! 🎰</button>
+  </div>
+
+  <div class="section" id="step4">
+    <div class="card">
+      <h2><span class="icon">🎰</span> Executar Sorteio</h2>
+      <div class="stats">
+        <div class="stat"><div class="val" id="finalParticipants">0</div><div class="lbl">Aptos após Filtros</div></div>
+        <div class="stat"><div class="val" id="finalWinners">1</div><div class="lbl">Ganhadores</div></div>
+        <div class="stat"><div class="val" id="finalSubs">0</div><div class="lbl">Suplentes</div></div>
+      </div>
+
+      <div class="roulette-area" id="rouletteArea" style="display:none">
+        <div class="roulette-pointer">▼</div>
+        <div class="roulette-track" id="rouletteTrack"></div>
+      </div>
+
+      <button class="btn btn-gold" onclick="startDraw()" id="btnDraw" style="margin-top:15px">
+        🎲 SORTEAR AGORA!
+      </button>
+    </div>
+
+    <div class="card" id="winnersCard" style="display:none">
+      <h2><span class="icon">🏆</span> Resultado do Sorteio</h2>
+      <div class="winners-list" id="winnersList"></div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn-sm btn btn-outline" onclick="copyWinners()">📋 Copiar Resultado</button>
+        <button class="btn-sm btn btn-outline" onclick="resetDraw()">🔄 Novo Sorteio</button>
+      </div>
+    </div>
+
+    <div class="card" id="historyCard" style="display:none">
+      <h2><span class="icon">📜</span> Histórico de Rodadas</h2>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:10%">#</th>
+              <th style="width:65%">Ganhador(es) e Comentários</th>
+              <th style="width:25%">Hora</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="winnerModal">
+  <div class="modal">
+    <div class="trophy">🏆</div>
+    <h2>TEMOS UM GANHADOR!</h2>
+    <div class="winner-name" id="modalWinnerName">@usuario</div>
+    <p style="color:#888;font-size:.82rem;text-transform:uppercase;letter-spacing:0.5px;">Comentário Premiado:</p>
+    <div class="winner-comment-box" id="modalWinnerComment">"Texto do comentário"</div>
+    <button class="close-modal" onclick="closeModal()">Fechar e Ver Resumo</button>
+  </div>
+</div>
+
+<script>
+// ========== STATE ==========
+let rawEntries = []; // Array de objetos {name: string, text: string}
+let winnersCount = 1;
+let subsCount = 0;
+let minMentionsCount = 0;
+let drawHistory = [];
+let drawNum = 0;
+
+// ========== NAVIGATION ==========
+function goStep(n) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  document.querySelectorAll('.step-tab').forEach(t => {
+    const s = parseInt(t.dataset.step);
+    t.classList.remove('active');
+    if (s === n) t.classList.add('active');
+  });
+  if (n === 2) renderParticipantsTable();
+  if (n === 4) updateFinalStats();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchMethod(method) {
+  document.querySelectorAll('.method-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.method-content').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('method-' + method).classList.add('active');
+}
+
+// ========== PARSING METHODS ==========
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const resultDiv = document.getElementById('fileResult');
+  resultDiv.innerHTML = '<span class="spinner"></span> Lendo e estruturando dados...';
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, {type: 'array'});
+      const firstSheetName = workbook.SheetNames[0];
+      const sheet = workbook.Sheets[firstSheetName];
+      const rows = XLSX.utils.sheet_to_json(sheet, {defval: ""});
+      
+      if (rows.length === 0) {
+        resultDiv.innerHTML = '<div class="alert alert-warn">Planilha vazia!</div>';
+        return;
+      }
+
+      const keys = Object.keys(rows[0]);
+      let userCol = keys.find(k => k.trim().toLowerCase() === 'user_id');
+      let textCol = keys.find(k => k.trim().toLowerCase() === 'text');
+
+      // Fallbacks inteligentes baseados em termos comuns de exportadores
+      if (!userCol) userCol = keys.find(k => /user|usu[aá]rio|author|autor|perfil|username/i.test(k));
+      if (!textCol) textCol = keys.find(k => /text|coment[aá]rio|msg|conteudo|content/i.test(k));
+      
+      if (!userCol) userCol = keys[0];
+      if (!textCol) textCol = keys[1] || keys[0];
+
+      let newEntries = [];
+      rows.forEach(r => {
+        let uVal = r[userCol];
+        let tVal = r[textCol];
+        
+        if (uVal !== undefined && uVal !== "") {
+          let username = uVal.toString().trim();
+          if(!username.startsWith('@')) username = '@' + username;
+          
+          let commentText = tVal !== undefined ? tVal.toString().trim() : "";
+          
+          newEntries.push({
+            name: username,
+            text: commentText
+          });
+        }
+      });
+
+      if (newEntries.length > 0) {
+        rawEntries = [...rawEntries, ...newEntries];
+        resultDiv.innerHTML = `<div class="alert alert-success">Sucesso! Mapeados ${newEntries.length} comentários da coluna [${userCol}].</div>`;
+        document.querySelector('[data-step="1"]').classList.add('done');
+        setTimeout(() => goStep(2), 800);
+      } else {
+        resultDiv.innerHTML = `<div class="alert alert-warn">Nenhum dado válido extraído. Verifique os títulos das colunas.</div>`;
+      }
+    } catch (err) {
+      resultDiv.innerHTML = '<div class="alert alert-red">Erro ao processar arquivo de planilha.</div>';
+      console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  event.target.value = ''; 
+}
+
+function processManual() {
+  const text = document.getElementById('manualComments').value.trim();
+  if (!text) {
+    alert('Por favor, cole os dados para processar.');
+    return;
+  }
+  
+  const lines = text.split(/\r?\n/);
+  let newEntries = [];
+  
+  lines.forEach(line => {
+    if (!line.trim()) return;
+    if (line.includes(':')) {
+      let parts = line.split(':');
+      let user = parts[0].trim();
+      let comment = parts.slice(1).join(':').trim();
+      if(!user.startsWith('@')) user = '@' + user;
+      newEntries.push({ name: user, text: comment });
+    } else {
+      let user = line.trim();
+      if(!user.startsWith('@')) user = '@' + user;
+      newEntries.push({ name: user, text: "Inserido Manualmente" });
+    }
+  });
+
+  if (newEntries.length > 0) {
+    rawEntries = [...rawEntries, ...newEntries];
+    document.querySelector('[data-step="1"]').classList.add('done');
+    goStep(2);
+  } else {
+    alert('Nenhum dado pôde ser estruturado.');
+  }
+}
+
+// ========== STEP 2 RENDER ==========
+function renderParticipantsTable() {
+  document.getElementById('totalLido').textContent = rawEntries.length;
+  const tbody = document.getElementById('participantsTableBody');
+  tbody.innerHTML = '';
+
+  rawEntries.forEach((entry, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-weight:600; color:var(--accent2);">${entry.name}</td>
+      <td style="color:#bbb; font-style:italic;">${entry.text || '<span style="color:#444">[Sem texto]</span>'}</td>
+      <td style="text-align:center"><button style="background:transparent; border:none; color:var(--red); cursor:pointer; font-weight:bold;" onclick="removeEntry(${idx})">×</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function removeEntry(idx) {
+  rawEntries.splice(idx, 1);
+  renderParticipantsTable();
+}
+
+function clearAll() {
+  if (confirm('Deseja deletar todos os registros carregados?')) {
+    rawEntries = [];
+    renderParticipantsTable();
+    document.querySelector('[data-step="1"]').classList.remove('done');
+  }
+}
+
+function addManualUser() {
+  const user = prompt('Digite o @Username:');
+  if (!user) return;
+  const comment = prompt('Digite o Comentário (opcional):') || 'Inserido Manualmente';
+  
+  let formattedUser = user.trim();
+  if(!formattedUser.startsWith('@')) formattedUser = '@' + formattedUser;
+  
+  rawEntries.push({ name: formattedUser, text: comment.trim() });
+  renderParticipantsTable();
+}
+
+// ========== STEP 3 CONFIG FILTERS ==========
+function changeWinners(d) {
+  winnersCount = Math.max(1, winnersCount + d);
+  document.getElementById('winnersCount').textContent = winnersCount;
+  updateFinalStats();
+}
+
+function changeSubs(d) {
+  subsCount = Math.max(0, subsCount + d);
+  document.getElementById('subsCount').textContent = subsCount;
+  updateFinalStats();
+}
+
+function changeMinMentions(d) {
+  minMentionsCount = Math.max(0, minMentionsCount + d);
+  document.getElementById('minMentionsCount').textContent = minMentionsCount;
+  updateFinalStats();
+}
+
+function toggleOwnerField() {
+  const chk = document.getElementById('chkExcludeOwner');
+  document.getElementById('ownerField').style.display = chk.checked ? 'block' : 'none';
+  updateFinalStats();
+}
+
+// ========== POOL CALCULATION ==========
+function getFilteredPool() {
+  let pool = [...rawEntries];
+
+  // 1. Filtro Excluir Dono do Perfil
+  if (document.getElementById('chkExcludeOwner').checked) {
+    const ownerName = document.getElementById('ownerName').value.trim().toLowerCase().replace(/^@/, '');
+    if (ownerName) {
+      pool = pool.filter(item => item.name.toLowerCase().replace(/^@/, '') !== ownerName);
+    }
+  }
+
+  // 2. Filtro Mínimo de @Menções no Texto
+  if (minMentionsCount > 0) {
+    pool = pool.filter(item => {
+      const mentions = item.text.match(/@[a-zA-Z0-9_.]+/g);
+      const count = mentions ? mentions.length : 0;
+      return count >= minMentionsCount;
+    });
+  }
+
+  // 3. Filtro Palavra-chave obrigatória
+  const keyword = document.getElementById('txtKeyword').value.trim().toLowerCase();
+  if (keyword) {
+    pool = pool.filter(item => item.text.toLowerCase().includes(keyword));
+  }
+
+  // 4. Filtro de Remoção de Comentários Duplicados (Mantém apenas o primeiro comentário do @)
+  if (document.getElementById('chkDuplicates').checked) {
+    const seen = new Set();
+    pool = pool.filter(item => {
+      const lowUser = item.name.toLowerCase();
+      if (seen.has(lowUser)) return false;
+      seen.add(lowUser);
+      return true;
+    });
+  }
+
+  return pool;
+}
+
+function updateFinalStats() {
+  const pool = getFilteredPool();
+  document.getElementById('finalParticipants').textContent = pool.length;
+  document.getElementById('finalWinners').textContent = winnersCount;
+  document.getElementById('finalSubs').textContent = subsCount;
+}
+
+// ========== DRAW EXECUTION ==========
+async function startDraw() {
+  const pool = getFilteredPool();
+  const targetTotal = winnersCount + subsCount;
+
+  if (pool.length === 0) {
+    alert('Erro: Nenhum participante cumpre os requisitos dos filtros configurados.');
+    return;
+  }
+  if (pool.length < targetTotal) {
+    alert(`Erro: Você configurou ${targetTotal} vagas de premiação, mas possui apenas ${pool.length} participante(s) apto(s). Ajuste os filtros.`);
+    return;
+  }
+
+  const btn = document.getElementById('btnDraw');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Embaralhando Urna...';
+
+  // Algoritmo de Embaralhamento Seguro (Fisher-Yates)
+  let shuffled = [...pool];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  let finalWinnersList = shuffled.slice(0, winnersCount);
+  let finalSubsList = shuffled.slice(winnersCount, winnersCount + subsCount);
+
+  const useAnimation = document.getElementById('chkAnimation').checked;
+
+  if (useAnimation && winnersCount === 1) {
+    await runRouletteAnimation(pool, finalWinnersList[0]);
+  } else {
+    await new Promise(r => setTimeout(r, 1200));
+  }
+
+  displayResults(finalWinnersList, finalSubsList);
+  btn.disabled = false;
+  btn.innerHTML = '🎲 SORTEAR AGORA!';
+}
+
+// ========== ROULETTE VISUAL EFFECT ==========
+function runRouletteAnimation(pool, selectedWinnerObj) {
+  return new Promise(resolve => {
+    const area = document.getElementById('rouletteArea');
+    const track = document.getElementById('rouletteTrack');
+    area.style.display = 'block';
+
+    const totalItems = 50;
+    const items = [];
+    for (let i = 0; i < totalItems; i++) {
+      items.push(pool[Math.floor(Math.random() * pool.length)]);
+    }
+    const winnerPos = 42; 
+    items[winnerPos] = selectedWinnerObj; 
+
+    track.innerHTML = '';
+    items.forEach((item, i) => {
+      const el = document.createElement('div');
+      el.className = 'roulette-item' + (i === winnerPos ? ' winner' : '');
+      el.textContent = item.name;
+      track.appendChild(el);
+    });
+
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0)';
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const itemWidth = 160; 
+        const targetOffset = (winnerPos * itemWidth) - (area.offsetWidth / 2) + (itemWidth / 2);
+        track.style.transition = 'transform 4s cubic-bezier(.15,.85,.3,1)';
+        track.style.transform = `translateX(-${targetOffset}px)`;
+      });
+    });
+
+    setTimeout(() => {
+      area.style.display = 'none';
+      resolve();
+    }, 4500);
+  });
+}
+
+// ========== DISPLAY RESULTS & DIALOGS ==========
+function displayResults(winners, subs) {
+  const card = document.getElementById('winnersCard');
+  const list = document.getElementById('winnersList');
+  card.style.display = 'block';
+  list.innerHTML = '';
+
+  winners.forEach((w, i) => {
+    const el = document.createElement('div');
+    el.className = 'winner-entry';
+    el.innerHTML = `
+      <div class="top-row">
+        <div class="pos">${i + 1}°</div>
+        <div class="name">${w.name}</div>
+        <div class="time">🏆 Ganhador</div>
+      </div>
+      <div class="comment-text">"${w.text || 'Sem texto no comentário'}"</div>
+    `;
+    list.appendChild(el);
+  });
+
+  subs.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'winner-entry';
+    el.style.borderColor = 'rgba(255,255,255,0.06)';
+    el.innerHTML = `
+      <div class="top-row">
+        <div class="pos" style="background:linear-gradient(135deg,#666,#888); color:#fff">${i + 1}°</div>
+        <div class="name" style="color:#aaa">${s.name}</div>
+        <div class="time" style="color:#888">Suplente</div>
+      </div>
+      <div class="comment-text" style="border-left-color:#666; color:#999;">"${s.text || 'Sem texto no comentário'}"</div>
+    `;
+    list.appendChild(el);
+  });
+
+  // Dispara Modal se houver apenas 1 ganhador principal para destaque máximo
+  if (winnersCount === 1) {
+    document.getElementById('modalWinnerName').textContent = winners[0].name;
+    document.getElementById('modalWinnerComment').textContent = `"${winners[0].text || 'Sem texto no comentário'}"`;
+    document.getElementById('winnerModal').classList.add('show');
+  }
+
+  // Adiciona ao Histórico de rodadas
+  drawNum++;
+  drawHistory.push({
+    num: drawNum,
+    winnersData: [...winners],
+    time: new Date().toLocaleTimeString()
+  });
+  renderHistoryTable();
+  launchConfettiFX();
+
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeModal() {
+  document.getElementById('winnerModal').classList.remove('show');
+}
+
+function renderHistoryTable() {
+  document.getElementById('historyCard').style.display = 'block';
+  const tbody = document.getElementById('historyBody');
+  tbody.innerHTML = '';
+
+  drawHistory.forEach(h => {
+    const tr = document.createElement('tr');
+    let summaryText = h.winnersData.map(w => `${w.name} ("${w.text}")`).join('<br><br>');
+    tr.innerHTML = `
+      <td><strong>${h.num}</strong></td>
+      <td style="color:#aaa; font-size:0.82rem;">${summaryText}</td>
+      <td>${h.time}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ========== AUXILIAR UTILS ==========
+function copyWinners() {
+  let text = '🏆 RESULTADO OFICIAL DO SORTEIO\n';
+  text += '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+  const url = document.getElementById('postUrl').value.trim();
+  if (url) text += `📌 Link do Post: ${url}\n`;
+  text += `📅 Sorteado em: ${new Date().toLocaleString()}\n\n`;
+
+  const pool = getFilteredPool();
+  text += `🎯 Ganhador(es):\n`;
+  
+  // Captura os elementos de resultados visíveis para montar a área de transferência
+  const entries = document.querySelectorAll('#winnersList .winner-entry');
+  entries.forEach(e => {
+    const type = e.querySelector('.time').textContent;
+    const name = e.querySelector('.name').textContent;
+    const comment = e.querySelector('.comment-text').textContent;
+    text += `👉 ${type} - ${name} | Comentário: ${comment}\n`;
+  });
+  
+  text += '\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+  navigator.clipboard.writeText(text).then(() => alert('Resultados copiados com sucesso para a área de transferência!'));
+}
+
+function resetDraw() {
+  if(confirm('Deseja zerar o sorteio atual?')){
+    document.getElementById('winnersCard').style.display = 'none';
+    goStep(3);
+  }
+}
+
+function launchConfettiFX() {
+  const colors = ['#ff6ec7', '#7873f5', '#4facfe', '#ffd700', '#00e676', '#ff4757'];
+  for (let i = 0; i < 70; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.top = '-10px';
+    piece.style.width = Math.random() * 8 + 6 + 'px';
+    piece.style.height = Math.random() * 8 + 6 + 'px';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    document.body.appendChild(piece);
+
+    piece.animate([
+      { top: '-10px', opacity: 1, transform: `rotate(0deg) translateX(0)` },
+      { opacity: 1, offset: 0.7 },
+      { top: '105vh', opacity: 0, transform: `rotate(${Math.random() * 500}deg) translateX(${Math.random() * 160 - 80}px)` }
+    ], {
+      duration: (Math.random() * 2 + 1.8) * 1000,
+      delay: Math.random() * 1200,
+      easing: 'cubic-bezier(.25,.46,.45,.94)'
+    }).onfinish = () => piece.remove();
+  }
+}
+
+document.getElementById('winnerModal').addEventListener('click', function (e) {
+  if (e.target === this) closeModal();
+});
+</script>
+
+</body>
+</html>
